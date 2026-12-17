@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Newsroom — Front Page</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .editions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .edition-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #888;
+            margin-bottom: 0.5rem;
+        }
+        @media (max-width: 768px) {
+            .editions-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="site-header">
+        <div class="header-inner">
+            <p class="publication-label">AI-Generated Press</p>
+            <h1 class="publication-name">The Newsroom</h1>
+            <p class="publication-tagline">Powered by prompts. Written by you.</p>
+        </div>
+    </header>
+
+    <div class="editions-grid">
+
+        <article class="article-card">
+            <div class="article-meta">
+                <span class="article-section">Breaking News</span>
+                <span class="article-date" id="article-date-serious"></span>
+            </div>
+            <p class="edition-label">Serious Edition</p>
+            <div class="article-body">
+                            <p>**Title:**</p>
+            <p>*Three Nights, One Missing `free()`: How a Tiny Oversight Nearly Sank a Student’s Sorting Engine*</p>
+            <br>
+            <p>**Introduction:**</p>
+            <p>When the deadline loomed at 6 a.m., a junior developer at the university’s systems‑programming lab was staring at a relentless Valgrind report that refused to shrink. After three sleepless nights of chasing phantom allocations through a custom C sort, the culprit turned out to be a single forgotten `free()` buried in an obscure edge‑case branch. The fix arrived with two hours to spare, silencing the leak and salvaging the project.</p>
+            <br>
+            <p>**Body:**</p>
+            <br>
+            <p>The algorithm in question was a handcrafted quick‑sort variant designed for a high‑throughput data‑processing assignment. On paper it performed admirably, but under the lab’s automated stress suite it leaked roughly 1.2 MiB per run—enough to exhaust the allotted memory on the target embedded board. The student, Maya Patel, first noticed the discrepancy when the continuous‑integration pipeline flagged a “memory leak > 0” failure just minutes before the final submission window opened.</p>
+            <br>
+            <p>Armed with Valgrind’s detailed leak summary, Patel began a manual walk‑through of the call stack, mapping each pointer allocation to its eventual deallocation. The codebase spanned over a dozen functions, with recursive partitioning and several early‑exit shortcuts. After exhausting the usual suspects—unfreed buffers in the main loop, mismatched `malloc`/`realloc` pairs, and hidden global state—Patel turned her attention to a rarely exercised branch that handled arrays of size zero. In that path the routine allocated a temporary helper structure but never released it before returning.</p>
+            <br>
+            <p>The missing `free()` was a classic off‑by‑one oversight: the branch’s guard condition (`if (len == 0)`) bypassed the normal cleanup code that followed the main sorting loop. Adding a single `free(tmp);` line inside that block eliminated the reported leak entirely. A quick re‑run of Valgrind confirmed zero outstanding allocations, and the stress tests—now running for 48 hours without a hiccup—passed with a clean bill of health.</p>
+            <br>
+            <p>Patel’s marathon debugging session underscored a broader lesson for the lab’s cohort: in low‑level systems work, the most catastrophic bugs often hide behind the simplest of omissions. The episode also sparked a quick refactor of the sorting library, introducing a centralized “cleanup” macro to ensure every allocation path is paired with a corresponding deallocation, regardless of edge‑case routing.</p>
+            <br>
+            <p>**Closing Quote:**</p>
+            <p>“Seeing that single `free()` line appear in the diff felt like finding a missing puzzle piece after months of searching,” Patel said, still half‑wired from the all‑night effort. “It reminded me that even in a language as powerful as C, the tiniest slip can stall an entire project—so we have to train our eyes to expect the unexpected.”</p>
+            </div>
+        </article>
+
+        <article class="article-card">
+            <div class="article-meta">
+                <span class="article-section">Satirical Section</span>
+                <span class="article-date" id="article-date-satirical"></span>
+            </div>
+            <p class="edition-label">Satirical Edition</p>
+            <div class="article-body">
+                            <p>**Title:** *Three Nights, One Missing `free()`: How a Single Forgotten Call Almost Cancelled the Semester*</p>
+            <br>
+            <p>**Introduction**</p>
+            <p>A lone student developer survived a three‑night marathon of pointer‑hunting, Valgrind‑driven insomnia, and caffeine‑induced optimism to meet a morning deadline that tolerated no memory leaks. The ordeal culminated in the discovery of a solitary omitted `free()` call hidden in an otherwise unremarkable edge‑case branch.</p>
+            <br>
+            <p>**Body**</p>
+            <br>
+            <p>The project in question was a modest C‑implemented sorting routine, destined for a class‑wide benchmark suite that, according to the syllabus, would be run “under realistic stress conditions.” After the first automated test failed with a non‑zero leak count, the developer embarked on a systematic audit, manually walking the call stack through dozens of frames while Valgrind dutifully reported the same vague “definitely lost” messages.</p>
+            <br>
+            <p>Each night the student’s workstation emitted a steady glow of diagnostic output, punctuated only by the occasional sigh as another pointer proved untraceable. The debugging session evolved into a ritual: compile, run, scan the Valgrind summary, repeat. The only variable that changed was the growing number of coffee cups and the steadily decreasing margin before the deadline.</p>
+            <br>
+            <p>At the eleventh hour, the investigation narrowed to a single branch that executed only when the input array contained a specific pattern of duplicate keys. Within that branch, the code allocated a temporary buffer but never released it. The missing `free()` was the lone culprit responsible for the persistent leak, and its absence had been invisible to the higher‑level logic that otherwise functioned flawlessly.</p>
+            <br>
+            <p>With a scant two hours remaining, the student patched the offending line, re‑ran the full stress suite, and watched the leak count drop to zero. The program passed every automated test, and the deadline was met without further incident. The team’s post‑mortem concluded that, in systems programming, even the most trivial oversight can stall an entire project, while the correction itself often masquerades as an unremarkable line of code.</p>
+            <br>
+            <p>**Closing Quote**</p>
+            <p>“Finding that lone `free()` was like locating a single grain of sand on a beach—if the beach were on fire and you only had a flashlight powered by hope,” the developer remarked, dryly.</p>
+            </div>
+        </article>
+
+    </div>
+
+    <footer class="site-footer">
+        <p>Agentic 0x0 &mdash; Hello, World! &mdash; Discovery Piscine AI</p>
+    </footer>
+
+    <script>
+        const opts = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+        const dateStr = new Date().toLocaleDateString("en-GB", opts);
+        document.getElementById("article-date-serious").textContent   = dateStr;
+        document.getElementById("article-date-satirical").textContent = dateStr;
+    </script>
+
+</body>
+</html>
