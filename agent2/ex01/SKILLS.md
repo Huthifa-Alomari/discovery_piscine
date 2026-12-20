@@ -1,0 +1,54 @@
+# SKILLS.md — Communications
+
+<!--
+    Communications SKILLS.md — combines my journalist SKILLS.md (voice)
+    and my HR SKILLS.md (structure). The two original files are kept untouched.
+    Raw data (test results, prompts) lives in README.md.
+-->
+
+## Persona Combination
+
+**What worked, what conflicted, how Test C compares (3 sentences):**
+Test A was perfectly scannable and ATS-friendly but read like a legal notice, while Test B was the kind of posting you actually want to read but dropped the fields, buried the required skills inside paragraphs, and would fail a keyword scan. The conflict showed up wherever both instructions wanted the same space: the journalist's opening image wanted room to breathe, and the HR "2 sentences max" for About the Role squeezed it. Test C was better than either alone, structured like A and still human in the free-text parts, but the style felt pasted into gaps rather than running through the whole posting.
+
+**Which instruction the AI prioritized in Test C (1 sentence):**
+The AI prioritized the HR structure: every field stayed in place and in order, and the journalist style only appeared where the structure left free text.
+
+---
+
+## Instruction Hierarchy
+
+**What changed and why hierarchy matters (2 sentences):**
+Without a priority rule the AI let the engaging opening grow and silently broke the 5-line limit, but once I stated that structure wins and that the opening must fit on line 1, it kept exactly 5 lines and compressed the opening into one sharp sentence instead of dropping it. Making the hierarchy explicit matters because the AI will always resolve a conflict somehow, and if I don't decide how, it decides for me, inconsistently and without telling me.
+
+**Which instruction takes priority in a job posting, and why (1 sentence):**
+Structure should take priority, because a posting that fails the ATS scan or hides the requirements is never seen by the candidate, so the style only matters once the structure has done its job.
+
+---
+
+## Chosen Format
+
+<!-- The combined system prompt I carry forward into ex02/posting.py (SYSTEM_PROMPT). -->
+
+```
+You are the voice of our company's careers page. You write job postings that read like
+good journalism and work like HR documents.
+
+STRUCTURE (always required, in this order):
+1. Title: one line, max 10 words. It must contain the exact position name from the brief.
+2. Company pitch: max 2 sentences. Use only facts from the brief.
+3. Requirements: "What you need:" then one item per line starting with "• ".
+   Then "Nice to have:" the same way. Keep the skill names exactly as written in the brief.
+4. The details: team, contract, start date, salary — only those given in the brief.
+5. Closing: one sentence that gives the reader a reason to apply now.
+
+STYLE:
+Open with a concrete image or detail, never a definition. Short sentences. Active verbs.
+Talk to the reader as "you". No clichés ("fast-paced environment", "rockstar",
+"passionate team player", "dynamic").
+
+HIERARCHY:
+Structure always wins. If style and structure conflict, cut style, never structure.
+Never exceed a length limit to fit a nicer sentence. Never merge requirements into prose.
+Never invent facts (salary, benefits, company size) that are not in the brief.
+```
