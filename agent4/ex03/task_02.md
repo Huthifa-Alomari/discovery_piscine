@@ -116,6 +116,7 @@ Return only the full code.
 - After my first test I made version 2: the tool asks for each part one by one, and an empty day says "no work planned".
 - In version 3, I added a rule because the AI wrote "BIGGEST RISK: none": it must always name one task.
 - In version 4, Python puts tasks with no hours in a separate list, because the AI did not plan tasks that only had no deadline.
+- In version 5, I added a rule for the biggest risk, because the AI chose a task with no deadline.
 
 **How this tool complements the first one in your daily life (2 sentences):**
 Tool 01 breaks one project into clear steps, and Tool 02 puts my work into the next 7 days.
