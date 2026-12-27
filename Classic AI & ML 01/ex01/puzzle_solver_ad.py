@@ -1,11 +1,27 @@
-
 import sys
 import random
 
-GOAL = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+GOAL: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+
+RED = "\033[1;91m"
+GREEN = "\033[1;92m"
+YELLOW = "\033[93m"
+CYAN = "\033[1;96m"
+BLUE = "\033[1;94m"
+MAGENTA = "\033[1;95m"
+RESET = "\033[0m"
 
 
-def get_start():
+def paint(text: object, color: str) -> str:
+    """Add a color to the text, only when printing in a terminal."""
+    if not sys.stdout.isatty():
+        return str(text)
+    return f"{color}{text}{RESET}"
+
+
+def get_start() -> tuple[int, ...]:
+    """Get the initial puzzle from arguments or generate a random one."""
     if len(sys.argv) == 1:
         return tuple(random.sample(range(9), 9))
 
@@ -14,102 +30,116 @@ def get_start():
     except ValueError:
         puzzle = ()
 
-    if sorted(puzzle) != [0, 1, 2, 3, 4, 5, 6, 7, 8]:
-        print("Error: give the numbers 0 to 8, each one once", file=sys.stderr)
+    if sorted(puzzle) != list(range(9)):
+        print(
+            paint("Error: give the numbers 0 to 8, each one once", RED),
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     return puzzle
 
 
-def show(puzzle):
+def show(puzzle: tuple[int, ...]) -> None:
+    """Display the puzzle as a 3x3 grid."""
     for index, item in enumerate(puzzle):
-        if index in [2, 5, 8]:
-            print(f"{item}")
+        text = paint(item, RED if item == 0 else BLUE)
+        if index % 3 == 2:
+            print(text)
         else:
-            print(item,end=" ")
-    print("\n")
+            print(text, end=" ")
+    print()
 
 
-def get_moves(puzzle):
-    i = puzzle.index(0)
-    row = i // 3
-    col = i % 3
-    moves = []
+def get_moves(puzzle: tuple[int, ...]) -> list[tuple[int, ...]]:
+    """Return all valid states reachable in one move."""
+    index = puzzle.index(0)
+    row = index // 3
+    col = index % 3
+    moves: list[tuple[int, ...]] = []
 
-    # up
-    if row > 0: 
+    # Up
+    if row > 0:
         new = list(puzzle)
-        new[i], new[i - 3] = new[i - 3], new[i]
+        new[index], new[index - 3] = new[index - 3], new[index]
         moves.append(tuple(new))
 
-    # down
+    # Down
     if row < 2:
         new = list(puzzle)
-        new[i], new[i + 3] = new[i + 3], new[i]
+        new[index], new[index + 3] = new[index + 3], new[index]
         moves.append(tuple(new))
 
-    # left
+    # Left
     if col > 0:
         new = list(puzzle)
-        new[i], new[i - 1] = new[i - 1], new[i]
+        new[index], new[index - 1] = new[index - 1], new[index]
         moves.append(tuple(new))
 
-    # right
+    # Right
     if col < 2:
         new = list(puzzle)
-        new[i], new[i + 1] = new[i + 1], new[i]
+        new[index], new[index + 1] = new[index + 1], new[index]
         moves.append(tuple(new))
 
     return moves
 
 
-def solve(start):
-    queue = [start]         
-    parent = {start: None}  
-    head = 0                
+def solve(start: tuple[int, ...]) -> list[tuple[int, ...]] | None:
+    """Find a shortest solution using Depth-First Branch and Bound."""
+    limit = 40
+    best: list[tuple[int, ...]] | None = None
+    depth: dict[tuple[int, ...], int] = {start: 0}
 
-    while head < len(queue):
-        puzzle = queue[head]
-        head += 1
-
+    def search(
+        puzzle: tuple[int, ...],
+        path: list[tuple[int, ...]],
+    ) -> None:
+        nonlocal limit, best
 
         if puzzle == GOAL:
-            path = []
-            while puzzle != start:
-                path.append(puzzle)
-                puzzle = parent[puzzle]
-            path.reverse()
-            return path
+            print(paint(f"Solving in {len(path)} moves", YELLOW))
+            best = path.copy()
+            limit = len(path) - 1
+            return
 
+        if len(path) >= limit:
+            return
+
+        moves = len(path) + 1
 
         for next_puzzle in get_moves(puzzle):
-            if next_puzzle not in parent:
-                parent[next_puzzle] = puzzle
-                queue.append(next_puzzle)
+            if next_puzzle not in depth or moves < depth[next_puzzle]:
+                depth[next_puzzle] = moves
+                path.append(next_puzzle)
+                search(next_puzzle, path)
+                path.pop()
 
-    return None
+    search(start, [])
 
-
-
-start = get_start()
-
-print("Initial state of the puzzle:")
-show(start)
-
-print("Solving the puzzle...")
-res = solve(start)
-if res is None:
-    print("\nPuzzle is unsolvable!")
-
-else:    
-    print(f"Solution found in {len(res)} steps.\n")
-    for i in range(len(res)):
-        print(f"Step {i + 1}:")
-        show(res[i])
+    return best
 
 
-        
+def main() -> None:
+    """Run the puzzle solver."""
+    start = get_start()
+
+    print(paint("Initial state of the puzzle:", MAGENTA))
+    show(start)
+
+    print(paint("Solving the puzzle...", MAGENTA))
+    result = solve(start)
+
+    if result is None:
+        print(paint("Puzzle is unsolvable!", RED))
+        return
+
+    print(paint(f"Shortest path found: {len(result)} moves\n", GREEN))
+
+    for index, puzzle in enumerate(result, start=1):
+        print(paint(f"Step {index}:", CYAN))
+        show(puzzle)
 
 
-
-
+if __name__ == "__main__":
+    main()
