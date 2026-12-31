@@ -66,7 +66,7 @@ def mutate(individual, rate):
     child = []
     for value in individual:
         if random.random() < rate:
-            value += random.gauss(0, 0.3)      # small random change
+            value += random.gauss(0, 0.3)      
             value = min(HIGH, max(LOW, value))
         child.append(value)
     return child
